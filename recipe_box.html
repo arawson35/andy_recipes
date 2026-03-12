@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andy's Recipe Box</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fffbf0;
+    --card: #ffffff;
+    --ink: #2d2416;
+    --muted: #9a8a72;
+    --tomato: #e8442a;
+    --basil: #3a8c4e;
+    --lemon: #f5c518;
+    --lavender: #7c5cbf;
+    --sky: #3a9bd5;
+    --peach: #f08050;
+    --border: #ede5d8;
+    --shadow: 0 3px 20px rgba(45,36,22,0.09);
+    --shadow-hover: 0 10px 40px rgba(45,36,22,0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #2d2416 0%, #4a3828 100%);
+    padding: 0 40px;
+    position: sticky; top: 0; z-index: 100;
+    overflow: hidden;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+  }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; position: relative; z-index: 2; }
+  .logo { font-family: 'Fredoka One', cursive; font-size: 30px; color: #fff; letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 42px; height: 42px; background: var(--tomato); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 3px 12px rgba(232,68,42,0.5); }
+  .add-btn { background: var(--tomato); color: white; border: none; padding: 11px 24px; border-radius: 50px; font-family: 'Fredoka One', cursive; font-size: 16px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px rgba(232,68,42,0.4); }
+  .add-btn:hover { background: #c5341c; transform: translateY(-2px); }
+
+  .hero-strip { background: linear-gradient(90deg, var(--tomato), var(--peach), var(--lemon), var(--basil), var(--sky), var(--lavender)); height: 5px; }
+
+  .food-banner { display: flex; align-items: flex-end; justify-content: center; gap: 28px; padding: 22px 40px 8px; flex-wrap: wrap; }
+  .food-item { display: flex; flex-direction: column; align-items: center; animation: float 3s ease-in-out infinite; cursor: default; }
+  .food-item:nth-child(2) { animation-delay: 0.4s; }
+  .food-item:nth-child(3) { animation-delay: 0.8s; }
+  .food-item:nth-child(4) { animation-delay: 1.2s; }
+  .food-item:nth-child(5) { animation-delay: 1.6s; }
+  .food-item:nth-child(6) { animation-delay: 2.0s; }
+  .food-item:nth-child(7) { animation-delay: 2.4s; }
+  .food-item:nth-child(8) { animation-delay: 0.6s; }
+  .food-svg { width: 58px; height: 58px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15)); }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+  .main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  .toolbar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+  .search-wrap { position: relative; flex: 1; min-width: 220px; }
+  .search-wrap input { width: 100%; padding: 12px 16px 12px 44px; border: 2px solid var(--border); border-radius: 50px; background: white; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 600; color: var(--ink); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .search-wrap input:focus { border-color: var(--tomato); box-shadow: 0 0 0 3px rgba(232,68,42,0.1); }
+  .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+
+  .view-toggle { display: flex; gap: 4px; background: white; border: 2px solid var(--border); border-radius: 50px; padding: 4px; }
+  .view-btn { background: none; border: none; padding: 6px 12px; border-radius: 50px; cursor: pointer; font-size: 16px; transition: all 0.2s; color: var(--muted); }
+  .view-btn.active { background: var(--tomato); color: white; }
+
+  .tag-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag-filter { padding: 7px 16px; border-radius: 50px; border: 2px solid var(--border); background: white; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; color: var(--muted); font-family: 'Nunito', sans-serif; }
+  .tag-filter:hover { border-color: var(--basil); color: var(--basil); }
+  .tag-filter.active { border-color: var(--basil); background: var(--basil); color: white; }
+  .stats { font-size: 13px; color: var(--muted); margin-bottom: 20px; font-weight: 600; font-style: italic; }
+
+  /* === GRID VIEW === */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  .recipe-card { --ca: var(--tomato); background: white; border-radius: 16px; border: 2px solid var(--border); overflow: hidden; transition: all 0.25s; box-shadow: var(--shadow); position: relative; animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both; }
+  .recipe-card:nth-child(5n+1) { --ca: var(--tomato); }
+  .recipe-card:nth-child(5n+2) { --ca: var(--basil); }
+  .recipe-card:nth-child(5n+3) { --ca: var(--sky); }
+  .recipe-card:nth-child(5n+4) { --ca: var(--lavender); }
+  .recipe-card:nth-child(5n+5) { --ca: var(--peach); }
+  .recipe-card::before { content:''; position:absolute; top:0; left:0; right:0; height:5px; background: var(--ca); z-index:1; }
+  .recipe-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-4px); border-color: var(--ca); }
+
+  .card-image { width: 100%; height: 180px; object-fit: cover; display: block; background: var(--border); }
+  .card-image-placeholder { width: 100%; height: 140px; background: linear-gradient(135deg, #f5f0e8, #ede5d8); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+  .card-body { padding: 18px 20px 20px; }
+  .recipe-name { font-family: 'Fredoka One', cursive; font-size: 19px; margin-bottom: 5px; color: var(--ink); line-height: 1.25; }
+  .recipe-url { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 10px; font-weight: 600; }
+  .recipe-notes { font-size: 13px; color: #6a5c48; margin-bottom: 12px; line-height: 1.6; font-style: italic; background: #fdf8f0; border-left: 3px solid var(--lemon); padding: 8px 10px; border-radius: 0 6px 6px 0; }
+  .recipe-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tag { padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .tag:nth-child(4n+1) { background: #fde8e5; color: var(--tomato); }
+  .tag:nth-child(4n+2) { background: #e5f4e9; color: var(--basil); }
+  .tag:nth-child(4n+3) { background: #e8f4fb; color: var(--sky); }
+  .tag:nth-child(4n+4) { background: #f0ecfb; color: var(--lavender); }
+  .card-actions { display: flex; gap: 8px; justify-content: flex-end; border-top: 2px dashed var(--border); padding-top: 14px; }
+  .btn-open { background: var(--ca); color: white; border: none; padding: 8px 18px; border-radius: 50px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Nunito', sans-serif; transition: all 0.2s; }
+  .btn-open:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn-edit { background: white; color: var(--muted); border: 2px solid var(--border); padding: 8px 14px; border-radius: 50px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Nunito', sans-serif; transition: all 0.2s; }
+  .btn-edit:hover { border-color: var(--lavender); color: var(--lavender); }
+  .btn-delete { background: white; color: #ccc; border: 2px solid #eee; padding: 8px 10px; border-radius: 50px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .btn-delete:hover { background: #fee; color: var(--tomato); border-color: #fcc; }
+
+  /* === LIST VIEW === */
+  .list-view { display: flex; flex-direction: column; gap: 10px; }
+  .list-row { --ca: var(--tomato); background: white; border-radius: 12px; border: 2px solid var(--border); display: flex; align-items: center; gap: 14px; padding: 12px 16px; transition: all 0.2s; box-shadow: 0 2px 8px rgba(45,36,22,0.06); position: relative; overflow: hidden; animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both; }
+  .list-row:nth-child(5n+1) { --ca: var(--tomato); }
+  .list-row:nth-child(5n+2) { --ca: var(--basil); }
+  .list-row:nth-child(5n+3) { --ca: var(--sky); }
+  .list-row:nth-child(5n+4) { --ca: var(--lavender); }
+  .list-row:nth-child(5n+5) { --ca: var(--peach); }
+  .list-row::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background: var(--ca); }
+  .list-row:hover { box-shadow: var(--shadow); border-color: var(--ca); transform: translateX(3px); }
+  .list-thumb { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--border); }
+  .list-thumb-placeholder { width: 52px; height: 52px; border-radius: 8px; background: linear-gradient(135deg, #f5f0e8, #ede5d8); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .list-info { flex: 1; min-width: 0; }
+  .list-name { font-family: 'Fredoka One', cursive; font-size: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-meta { display: flex; gap: 8px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+  .list-url { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+  .list-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .list-tag { padding: 2px 8px; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; background: #fde8e5; color: var(--tomato); }
+  .list-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .empty { text-align: center; padding: 60px 24px; grid-column: 1/-1; }
+  .empty .big-emoji { font-size: 70px; margin-bottom: 16px; }
+  .empty h2 { font-family: 'Fredoka One', cursive; font-size: 28px; color: var(--ink); margin-bottom: 10px; }
+  .empty p { font-size: 16px; color: var(--muted); line-height: 1.6; font-weight: 600; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(45,36,22,0.6); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; backdrop-filter: blur(4px); }
+  .overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: white; border-radius: 20px; padding: 36px; width: 100%; max-width: 500px; box-shadow: 0 25px 80px rgba(0,0,0,0.25); transform: scale(0.9) translateY(20px); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); border-top: 6px solid var(--tomato); }
+  .overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal h2 { font-family: 'Fredoka One', cursive; font-size: 26px; margin-bottom: 24px; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+  .form-group input, .form-group textarea { width: 100%; padding: 11px 16px; border: 2px solid var(--border); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--bg); outline: none; transition: border-color 0.2s; resize: vertical; }
+  .form-group input:focus, .form-group textarea:focus { border-color: var(--tomato); box-shadow: 0 0 0 3px rgba(232,68,42,0.1); }
+  .form-group textarea { min-height: 80px; }
+  .tag-hint { font-size: 11px; color: var(--muted); margin-top: 5px; font-weight: 600; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+  .btn-cancel { background: transparent; border: 2px solid var(--border); color: var(--muted); padding: 10px 22px; border-radius: 50px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-cancel:hover { background: var(--border); color: var(--ink); }
+  .btn-save { background: var(--tomato); color: white; border: none; padding: 10px 28px; border-radius: 50px; font-family: 'Fredoka One', cursive; font-size: 16px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px rgba(232,68,42,0.35); }
+  .btn-save:hover { background: #c5341c; transform: translateY(-1px); }
+  .fetch-status { font-size: 12px; color: var(--basil); font-weight: 700; margin-top: 6px; min-height: 16px; display: flex; align-items: center; gap: 6px; }
+  .fetch-status.error { color: var(--tomato); }
+  .pdf-upload-area { border: 2px dashed var(--border); border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all 0.2s; background: var(--bg); text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .pdf-upload-area:hover { border-color: var(--tomato); color: var(--tomato); background: #fff8f7; }
+  .pdf-upload-area.has-pdf { border-color: var(--basil); color: var(--basil); background: #f0faf3; }
+  .btn-pdf { background: white; color: var(--basil); border: 2px solid var(--basil); padding: 8px 14px; border-radius: 50px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Nunito', sans-serif; transition: all 0.2s; }
+  .btn-pdf:hover { background: var(--basil); color: white; }
+
+  @keyframes popIn { from { opacity:0; transform: scale(0.85) translateY(15px); } to { opacity:1; transform: scale(1) translateY(0); } }
+  @media (max-width:600px) {
+    header { padding: 0 16px; }
+    .food-banner { gap: 14px; padding: 16px 16px 4px; }
+    .food-svg { width: 44px; height: 44px; }
+    .main { padding: 20px 14px 40px; }
+    .modal { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🍴</div>
+      Andy's Recipe Box
+    </div>
+    <button class="add-btn" onclick="openModal()">+ Add Recipe</button>
+  </div>
+</header>
+<div class="hero-strip"></div>
+
+<div class="food-banner">
+
+  <!-- Tomato -->
+  <div class="food-item">
+    <svg class="food-svg" viewBox="0 0 64 64">
+      <defs><radialGradient id="tg" cx="38%" cy="32%"><stop offset="0%" stop-color="#ff7055"/><stop offset="100%" stop-color="#c8341a"/></radialGradient></defs>
+      <circle cx="32" cy="37" r="21" fill="url(#tg)"/>
+      <path d="M26 18 Q32 12 38 18" stroke="#3a8c4e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <line x1="32" y1="14" x2="32" y2="8" stroke="#3a8c4e" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M32 8 Q28 4 24 6" stroke="#3a8c4e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M32 8 Q36 4 40 6" stroke="#3a8c4e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="25" cy="31" rx="5" ry="9" fill="rgba(255,255,255,0.22)" transform="rotate(-20,25,31)"/>
+    </svg>
+  </div>
+
+  <!-- Garlic -->
+  <div class="food-item">
+    <svg class="food-svg" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="38" rx="17" ry="19" fill="#f8f2dc" stroke="#d4b96a" stroke-width="1.5"/>
+      <ellipse cx="22" cy="37" rx="10" ry="13" fill="#f0e8c8" stroke="#c8a850" stroke-width="1.5"/>
+      <ellipse cx="42" cy="37" rx="10" ry="13" fill="#f0e8c8" stroke="#c8a850" stroke-width="1.5"/>
+      <ellipse cx="32" cy="33" rx="11" ry="15" fill="#f8f2dc" stroke="#d4b96a" stroke-width="1.5"/>
+      <line x1="32" y1="18" x2="32" y2="9" stroke="#5a8a30" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M32 9 Q27 4 22 7" stroke="#5a8a30" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M32 9 Q37 4 42 7" stroke="#5a8a30" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M22 31 Q21 37 23 42" stroke="#c8a850" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M32 27 Q31 34 32 43" stroke="#c8a850" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M42 31 Q43 37 41 42" stroke="#c8a850" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Lemon -->
+  <div class="food-item">
+    <svg class="food-svg" viewBox="0 0 64 64">
+      <defs><radialGradient id="lg" cx="38%" cy="30%"><stop offset="0%" stop-color="#ffe566"/><stop offset="100%" stop-color="#e8c018"/></radialGradient></defs>
+      <ellipse cx="32" cy="32" rx="22" ry="17" fill="url(#lg)" transform="rotate(-15,32,32)"/>
+      <path d="M13 23 Q8 18 11 13" stroke="#c8a010" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M51 41 Q56 46 53 51" stroke="#c8a010" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="25" cy="27" rx="6" ry="9" fill="rgba(255,255,255,0.28)" transform="rotate(-15,25,27)"/>
+    </svg>
+  </div>
+
+  <!-- Chili pepper -->
+  <div class="food-item">
+    <svg class="food-svg" viewBox="0 0 64 64">
+      <defs><linearGradient id="cg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6030"/><stop offset="100%" stop-color="#cc1800"/></linearGradient></defs>
+      <path d="M32 56 Q19 46 17 31 Q15 15 27 12 Q33 10 35 16 Q39 10 45 14 Q50 21 46 34 Q42 47 32 56Z" fill="url(#cg)"/>
+      <path d="M35 16 Q42 8 50 6" stroke="#5a8a30" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="26" cy="29" rx="4" ry="9" fill="rgba(255,255,255,0.2)" transform="rotate(-22,26,29)"/>
+    </svg>
+  </div>
+
+  <!-- Onion (cross-section view — much more recognizable) -->
+  <div class="food-item">
+    <svg class="food-svg" viewBox="0 0 64 64">
+      <defs><radialGradient id="og2" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff4e0"/><stop offset="100%" stop-color="#f5d89a"/></radialGradient></defs>
+      <!-- outer ring -->
+      <ellipse cx="32" cy="35" rx="22" ry="20" fill="#e8c870" stroke="#c8a030" stroke-width="1.5"/>
+      <!-- inner rings -->
+      <ellipse cx="32" cy="35" rx="17" ry="15" fill="#f5d890" stroke="#d4b050" stroke-width="1.2"/>
+      <ellipse cx="32" cy="35" rx="12" ry="10" fill="#fde8a0" stroke="#d4b050" stroke-width="1"/>
+      <ellipse cx="32" cy="35" rx="7" ry="6" fill="#fff8d0" stroke="#c8a030" stroke-width="0.8"/>
+      <ellipse cx="32" cy="35" rx="3" ry="2.5" fill="#fff0b0"/>
+      <!-- top sprout -->
+      <line x1="32" y1="15" x2="32" y2="6" stroke="#5a8a30" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M32 6 Q28 2 25 5" stroke="#5a8a30" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M32 6 Q36 2 39 5" stroke="#5a8a30" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Avocado -->
+  <div class="food-item">
+    <svg class="food-svg" viewBox="0 0 64 64">
+      <defs><linearGradient id="avg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4aaa38"/><stop offset="100%" stop-color="#2a6820"/></linearGradient></defs>
+      <!-- outer shape -->
+      <path d="M32 8 Q44 10 46 30 Q48 48 32 58 Q16 48 18 30 Q20 10 32 8Z" fill="url(#avg)"/>
+      <!-- inner flesh -->
+      <path d="M32 14 Q41 16 42 32 Q43 46 32 53 Q21 46 22 32 Q23 16 32 14Z" fill="#c8e870"/>
+      <!-- pit -->
+      <ellipse cx="32" cy="36" rx="9" ry="11" fill="#8B4513"/>
+      <ellipse cx="29" cy="33" rx="3" ry="4" fill="rgba(255,255,255,0.2)"/>
+    </svg>
+  </div>
+
+  <!-- Mushroom -->
+  <div class="food-item">
+    <svg class="food-svg" viewBox="0 0 64 64">
+      <defs><radialGradient id="mg" cx="40%" cy="30%"><stop offset="0%" stop-color="#e8a870"/><stop offset="100%" stop-color="#b86830"/></radialGradient></defs>
+      <!-- stem -->
+      <rect x="25" y="38" width="14" height="18" rx="4" fill="#f0dcc0" stroke="#d4b080" stroke-width="1.2"/>
+      <!-- cap -->
+      <path d="M10 38 Q10 14 32 12 Q54 14 54 38Z" fill="url(#mg)"/>
+      <!-- spots -->
+      <circle cx="24" cy="26" r="4" fill="rgba(255,255,255,0.5)"/>
+      <circle cx="38" cy="20" r="3" fill="rgba(255,255,255,0.5)"/>
+      <circle cx="44" cy="30" r="3.5" fill="rgba(255,255,255,0.5)"/>
+      <circle cx="20" cy="34" r="2.5" fill="rgba(255,255,255,0.5)"/>
+      <!-- underside gills hint -->
+      <path d="M10 38 Q20 42 32 42 Q44 42 54 38" stroke="#c07030" stroke-width="1" fill="none"/>
+    </svg>
+  </div>
+
+  <!-- Butter / stick of butter -->
+  <div class="food-item">
+    <svg class="food-svg" viewBox="0 0 64 64">
+      <defs><linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffd060"/><stop offset="100%" stop-color="#e8a820"/></linearGradient></defs>
+      <!-- block -->
+      <rect x="10" y="22" width="44" height="26" rx="5" fill="url(#bg2)" stroke="#c89010" stroke-width="1.5"/>
+      <!-- top face -->
+      <path d="M10 22 L18 14 L62 14 L54 22Z" fill="#ffe080" stroke="#c89010" stroke-width="1.5"/>
+      <!-- right face -->
+      <path d="M54 22 L62 14 L62 40 L54 48Z" fill="#d4900c" stroke="#c89010" stroke-width="1.5"/>
+      <!-- label line -->
+      <rect x="14" y="30" width="36" height="10" rx="2" fill="rgba(255,255,255,0.35)"/>
+      <line x1="16" y1="35" x2="48" y2="35" stroke="rgba(200,144,0,0.6)" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+</div>
+
+<div class="main">
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search recipes, tags, notes..." oninput="render()">
+    </div>
+    <div class="view-toggle">
+      <button class="view-btn active" id="gridBtn" onclick="setView('grid')" title="Grid view">⊞</button>
+      <button class="view-btn" id="listBtn" onclick="setView('list')" title="List view">≡</button>
+    </div>
+    <div class="tag-filters" id="tagFilters"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="recipeContainer"></div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <h2>🍽️ <span id="modalTitle">Add Recipe</span></h2>
+    <div class="form-group">
+      <label>Recipe Name *</label>
+      <input type="text" id="fName" placeholder="e.g. Korean Kimchi Jjigae">
+    </div>
+    <div class="form-group">
+      <label>URL *</label>
+      <input type="text" id="fUrl" placeholder="https://..." oninput="onUrlInput()" onblur="fetchMeta()">
+      <div class="fetch-status" id="fetchStatus"></div>
+    </div>
+    <div class="form-group">
+      <label>Tags</label>
+      <input type="text" id="fTags" placeholder="e.g. korean, soup, dinner, quick">
+      <div class="tag-hint">✨ Separate tags with commas</div>
+    </div>
+    <div class="form-group">
+      <label>Photo URL <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#b8a898">(optional — paste image link)</span></label>
+      <input type="text" id="fImage" placeholder="Right-click image on recipe site → Copy Image Link">
+      <div class="tag-hint">📷 On the recipe page, right-click the photo → <strong>Copy Image Link</strong>, then paste here</div>
+    </div>
+
+    <div class="form-group">
+      <label>Recipe PDF <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#b8a898">(optional — save print version)</span></label>
+      <div class="pdf-upload-area" id="pdfUploadArea" onclick="document.getElementById('fPdf').click()">
+        <span id="pdfUploadLabel">📄 Click to attach PDF — use Print → Save as PDF on the recipe site</span>
+      </div>
+      <input type="file" id="fPdf" accept="application/pdf" style="display:none" onchange="handlePdf(this)">
+      <div class="tag-hint" id="pdfClearWrap" style="display:none">
+        <a href="#" onclick="clearPdf(event)" style="color:var(--tomato);font-weight:700;">✕ Remove PDF</a>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea id="fNotes" placeholder="Modifications, tips, who loved it..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveRecipe()">Save Recipe 🎉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let recipes = [], activeTag = 'all', editId = null, currentView = 'grid';
+  let pendingImage = null, fetchTimer = null;
+  const KEY = 'andys_recipe_box_v2';
+
+  function load() { try { const s = localStorage.getItem(KEY); if (s) recipes = JSON.parse(s); } catch(e) { recipes = []; } }
+  function save() { localStorage.setItem(KEY, JSON.stringify(recipes)); }
+  function getAllTags() { const a = new Set(); recipes.forEach(r => r.tags.forEach(t => a.add(t))); return [...a].sort(); }
+
+  function setView(v) {
+    currentView = v;
+    document.getElementById('gridBtn').classList.toggle('active', v === 'grid');
+    document.getElementById('listBtn').classList.toggle('active', v === 'list');
+    render();
+  }
+
+  function filtered() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    return recipes.filter(r => {
+      const mt = activeTag === 'all' || r.tags.includes(activeTag);
+      const ms = !q || r.name.toLowerCase().includes(q) || (r.notes||'').toLowerCase().includes(q) || r.tags.some(t => t.includes(q)) || r.url.toLowerCase().includes(q);
+      return mt && ms;
+    });
+  }
+
+  function render() {
+    const tags = getAllTags();
+    document.getElementById('tagFilters').innerHTML =
+      `<button class="tag-filter ${activeTag==='all'?'active':''}" onclick="setTag('all')">🍽️ All</button>` +
+      tags.map(t => `<button class="tag-filter ${activeTag===t?'active':''}" onclick="setTag('${esc(t)}')">${esc(t)}</button>`).join('');
+
+    const list = filtered();
+    document.getElementById('stats').textContent = list.length === 0 ? '' :
+      `${list.length} recipe${list.length!==1?'s':''}${activeTag!=='all'?` tagged "${activeTag}"` : ''}`;
+
+    const container = document.getElementById('recipeContainer');
+
+    if (recipes.length === 0) {
+      container.className = 'grid';
+      container.innerHTML = `<div class="empty"><div class="big-emoji">📖</div><h2>Your Recipe Box is Empty!</h2><p>Click <strong>+ Add Recipe</strong> to get started.<br>Save any URL — websites, blogs, YouTube!</p></div>`;
+      return;
+    }
+    if (list.length === 0) {
+      container.className = 'grid';
+      container.innerHTML = `<div class="empty"><div class="big-emoji">🔍</div><h2>No matches!</h2><p>Try a different search or tag.</p></div>`;
+      return;
+    }
+
+    if (currentView === 'grid') {
+      container.className = 'grid';
+      container.innerHTML = list.map((r, i) => `
+        <div class="recipe-card" style="animation-delay:${i*0.05}s">
+          ${r.image
+            ? `<img class="card-image" src="${esc(r.image)}" alt="${esc(r.name)}" onerror="this.parentNode.querySelector('.card-image-placeholder') && (this.style.display='none'); this.style.display='none'; this.nextElementSibling && (this.nextElementSibling.style.display='flex');">`
+            : ''}
+          ${r.image
+            ? `<div class="card-image-placeholder" style="display:none">🍽️</div>`
+            : `<div class="card-image-placeholder">🍽️</div>`}
+          <div class="card-body">
+            <div class="recipe-name">${esc(r.name)}</div>
+            <div class="recipe-url">🔗 ${esc(hostname(r.url))}</div>
+            ${r.notes ? `<div class="recipe-notes">${esc(r.notes)}</div>` : ''}
+            ${r.tags.length ? `<div class="recipe-tags">${r.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+            <div class="card-actions">
+              <button class="btn-delete" onclick="del('${esc(r.id)}',event)">🗑️</button>
+              <button class="btn-edit" onclick="edit('${esc(r.id)}',event)">✏️ Edit</button>
+              ${r.pdf ? `<button class="btn-pdf" onclick="openPdf('${esc(r.id)}',event)">📄 Recipe</button>` : ''}
+              <button class="btn-open" onclick="go('${escA(r.url)}',event)">Open ↗</button>
+            </div>
+          </div>
+        </div>`).join('');
+    } else {
+      container.className = 'list-view';
+      container.innerHTML = list.map((r, i) => `
+        <div class="list-row" style="animation-delay:${i*0.03}s">
+          ${r.image
+            ? `<img class="list-thumb" src="${esc(r.image)}" alt="${esc(r.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">`
+            : ''}
+          ${r.image
+            ? `<div class="list-thumb-placeholder" style="display:none">🍽️</div>`
+            : `<div class="list-thumb-placeholder">🍽️</div>`}
+          <div class="list-info">
+            <div class="list-name">${esc(r.name)}</div>
+            <div class="list-meta">
+              <span class="list-url">🔗 ${esc(hostname(r.url))}</span>
+              ${r.tags.length ? `<div class="list-tags">${r.tags.slice(0,3).map(t=>`<span class="list-tag">${esc(t)}</span>`).join('')}</div>` : ''}
+            </div>
+          </div>
+          <div class="list-actions">
+            <button class="btn-delete" onclick="del('${esc(r.id)}',event)">🗑️</button>
+            <button class="btn-edit" onclick="edit('${esc(r.id)}',event)">✏️</button>
+            ${r.pdf ? `<button class="btn-pdf" onclick="openPdf('${esc(r.id)}',event)">📄</button>` : ''}
+            <button class="btn-open" onclick="go('${escA(r.url)}',event)">Open ↗</button>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  function hostname(url) {
+    try { return new URL(url).hostname.replace('www.',''); } catch(e) { return url; }
+  }
+
+  function setTag(t) { activeTag = t; render(); }
+  function go(url, e) { e.stopPropagation(); window.open(url, '_blank'); }
+  function del(id, e) {
+    e.stopPropagation();
+    if (confirm('Delete this recipe?')) { recipes = recipes.filter(r=>r.id!==id); save(); render(); }
+  }
+  function edit(id, e) {
+    e.stopPropagation();
+    const r = recipes.find(r=>r.id===id); if (!r) return;
+    editId = id;
+    pendingImage = r.image || null;
+    document.getElementById('modalTitle').textContent = 'Edit Recipe';
+    document.getElementById('fName').value = r.name;
+    document.getElementById('fUrl').value = r.url;
+    document.getElementById('fTags').value = r.tags.join(', ');
+    document.getElementById('fNotes').value = r.notes || '';
+    document.getElementById('fImage').value = r.image || '';
+    setPdfState(r.pdf || null);
+    document.getElementById('fetchStatus').textContent = r.image ? '✅ Image saved' : '';
+    document.getElementById('fetchStatus').className = 'fetch-status';
+    document.getElementById('overlay').classList.add('open');
+  }
+  function openModal() {
+    editId = null;
+    pendingImage = null;
+    document.getElementById('modalTitle').textContent = 'Add Recipe';
+    ['fName','fUrl','fTags','fNotes','fImage'].forEach(id => document.getElementById(id).value = '');
+    setPdfState(null);
+    document.getElementById('fetchStatus').textContent = '';
+    document.getElementById('fetchStatus').className = 'fetch-status';
+    document.getElementById('overlay').classList.add('open');
+    setTimeout(() => document.getElementById('fName').focus(), 150);
+  }
+  function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+  function handleOverlayClick(e) { if (e.target===document.getElementById('overlay')) closeModal(); }
+
+  // Auto-fill name + grab image from URL
+  function onUrlInput() {
+    clearTimeout(fetchTimer);
+    fetchTimer = setTimeout(fetchMeta, 1200);
+  }
+
+  async function fetchMeta() {
+    clearTimeout(fetchTimer);
+    const url = document.getElementById('fUrl').value.trim();
+    if (!url || !url.startsWith('http')) return;
+    const status = document.getElementById('fetchStatus');
+    status.className = 'fetch-status';
+    status.textContent = '⏳ Fetching recipe info...';
+    try {
+      // Use allorigins proxy to bypass CORS
+      const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+      const res = await fetch(proxy);
+      const data = await res.json();
+      const html = data.contents;
+      if (!html) throw new Error('No content');
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+
+      // Try to get title
+      const nameField = document.getElementById('fName');
+      if (!nameField.value.trim()) {
+        const ogTitle = doc.querySelector('meta[property="og:title"]')?.content
+          || doc.querySelector('meta[name="twitter:title"]')?.content
+          || doc.querySelector('title')?.textContent
+          || '';
+        if (ogTitle) nameField.value = ogTitle.trim();
+      }
+
+      // Try to get image
+      const imgUrl = doc.querySelector('meta[property="og:image"]')?.content
+        || doc.querySelector('meta[name="twitter:image"]')?.content
+        || doc.querySelector('meta[itemprop="image"]')?.content
+        || '';
+
+      if (imgUrl) {
+        pendingImage = imgUrl.startsWith('http') ? imgUrl : new URL(imgUrl, url).href;
+        status.className = 'fetch-status';
+        status.textContent = '✅ Image found!';
+      } else {
+        pendingImage = null;
+        status.className = 'fetch-status';
+        status.textContent = '📷 No preview image found';
+      }
+    } catch(e) {
+      status.className = 'fetch-status error';
+      status.textContent = '⚠️ Could not fetch — fill in manually';
+      pendingImage = null;
+    }
+  }
+
+  function saveRecipe() {
+    const name = document.getElementById('fName').value.trim();
+    const url = document.getElementById('fUrl').value.trim();
+    const tagsRaw = document.getElementById('fTags').value.trim();
+    const notes = document.getElementById('fNotes').value.trim();
+    const manualImage = document.getElementById('fImage').value.trim();
+    const finalImage = manualImage || pendingImage || null;
+    const finalPdf = pendingPdf;
+    if (!name) { alert('Please enter a recipe name!'); return; }
+    if (!url) { alert('Please enter a URL!'); return; }
+    const tags = tagsRaw ? tagsRaw.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean) : [];
+    if (editId) {
+      const i = recipes.findIndex(r=>r.id===editId);
+      if (i>-1) recipes[i] = {...recipes[i], name, url, tags, notes, image: finalImage, pdf: finalPdf !== undefined ? finalPdf : recipes[i].pdf || null};
+    } else {
+      recipes.unshift({id: Date.now().toString(), name, url, tags, notes, image: finalImage, pdf: finalPdf || null, added: new Date().toISOString()});
+    }
+    save(); closeModal(); render();
+  }
+
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function escA(s) { return String(s).replace(/'/g,"\\'"); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key==='Escape') closeModal();
+    if ((e.ctrlKey||e.metaKey) && e.key==='n') { e.preventDefault(); openModal(); }
+  });
+
+
+  let pendingPdf = null;
+
+  function handlePdf(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      pendingPdf = e.target.result;
+      setPdfState(pendingPdf, file.name);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setPdfState(pdfData, filename) {
+    pendingPdf = pdfData || null;
+    const area = document.getElementById('pdfUploadArea');
+    const label = document.getElementById('pdfUploadLabel');
+    const clearWrap = document.getElementById('pdfClearWrap');
+    if (pdfData) {
+      area.classList.add('has-pdf');
+      label.textContent = '✅ ' + (filename || 'PDF attached');
+      clearWrap.style.display = 'block';
+    } else {
+      area.classList.remove('has-pdf');
+      label.textContent = '📄 Click to attach PDF — use Print → Save as PDF on the recipe site';
+      clearWrap.style.display = 'none';
+      document.getElementById('fPdf').value = '';
+    }
+  }
+
+  function clearPdf(e) {
+    e.preventDefault();
+    setPdfState(null);
+  }
+
+  function openPdf(id, e) {
+    e.stopPropagation();
+    const r = recipes.find(r => r.id === id);
+    if (!r || !r.pdf) return;
+    const win = window.open();
+    win.document.write('<iframe src="' + r.pdf + '" style="width:100%;height:100vh;border:none;"></iframe>');
+  }
+
+  load(); render();
+</script>
+</body>
+</html>
